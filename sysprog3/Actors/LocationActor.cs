@@ -22,17 +22,7 @@ namespace sysprog3.Actors
 
             Receive<ProcessAirQualityData>(msg =>
             {
-                var sample = new AirQualitySample
-                {
-                    Timestamp = msg.Data.Value<DateTime>("Timestamp"),
-                    Pm10 = msg.Data["Pm10"]?.Value<double>(),
-                    Pm25 = msg.Data["Pm25"]?.Value<double>(),
-                    CO = msg.Data["CO"]?.Value<double>(),
-                    NO2 = msg.Data["NO2"]?.Value<double>()
-                };
-
-                _series[sample.Timestamp] = sample;
-
+                _series[msg.Data.Timestamp] = msg.Data;
             });
             Receive<GetAirQualityData>(msg =>
             {

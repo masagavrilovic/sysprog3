@@ -30,9 +30,9 @@ namespace sysprog3.Actors
     public sealed class ProcessAirQualityData
     {
         public string Location { get; }
-        public JObject Data { get; }
+        public AirQualitySample Data { get; }
 
-        public ProcessAirQualityData(string location, JObject data)
+        public ProcessAirQualityData(string location, AirQualitySample data)
         {
             Location = location;
             Data = data;
@@ -47,15 +47,6 @@ namespace sysprog3.Actors
         public AirQualityReport(AirQualitySummary report)
         {
             Report = report;
-        }
-    }
-
-    public sealed class SetService
-    {
-        public OpenMeteoService Service { get; }
-        public SetService(OpenMeteoService service)
-        {
-            Service = service;
         }
     }
 

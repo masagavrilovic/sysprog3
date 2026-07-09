@@ -12,20 +12,11 @@ namespace sysprog3.Actors
     public class CoordinatorActor : ReceiveActor
     {
         private readonly Dictionary<string, IActorRef> _actors = new();
-        private OpenMeteoService _service;
+        private readonly OpenMeteoService _service;
         private readonly Dictionary<string, IDisposable> _subscriptions = new();
-        public CoordinatorActor()
+        public CoordinatorActor(OpenMeteoService service)
         {
-            Receive<SetService>(msg =>
-            {
-                _service = msg.Service;
-            });
-
-            Receive<ProcessAirQualityData>(msg =>
-            {
-                var actor = GetOrCreateLocationActor(msg.Location);
-                actor.Forward(msg);
-            });
+            _service = service;
 
             Receive<GetAirQualityData>(msg =>
             {
@@ -35,10 +26,11 @@ namespace sysprog3.Actors
                     return;
                 }
 
+                Console.WriteLine($"Nova lokacija zatrazena: {msg.Location}");
                 var actor = GetOrCreateLocationActor(msg.Location);
                 var originalSender = Sender;
                 var self = Self;
-                Console.WriteLine($"Nova lokacija zatrazena: {msg.Location}.");
+                
 
                 bool isFirst = true;
                 var sub = _service.GetAirQualityData(msg.Location, msg.Latitude, msg.Longitude, msg.FromDate, msg.ToDate)
@@ -46,8 +38,7 @@ namespace sysprog3.Actors
                     {
                         foreach (var sample in data)
                         {
-                            var jObject = JObject.FromObject(sample);
-                            actor.Tell(new ProcessAirQualityData(msg.Location, jObject));
+                            actor.Tell(new ProcessAirQualityData(msg.Location, sample));
                         }
                         if (isFirst)
                         {
@@ -84,6 +75,6 @@ namespace sysprog3.Actors
             foreach (var sub in _subscriptions.Values) sub.Dispose();
             base.PostStop();
         }
-        public static Props Props() => Akka.Actor.Props.Create<CoordinatorActor>();
+        public static Props Props(OpenMeteoService service) => Akka.Actor.Props.Create<CoordinatorActor>(() => new CoordinatorActor(service));
     }
 }

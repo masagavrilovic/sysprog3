@@ -15,13 +15,10 @@ namespace sysprog3
 {
     public class OpenMeteoService
     {
-        private const string BaseUrl = "https://air-quality-api.open-meteo.com/v1/air-quality";
         private readonly HttpClient _httpClient = new();
-        private readonly IActorRef _coordinator;
 
-        public OpenMeteoService(IActorRef coordinator)
+        public OpenMeteoService()
         {
-            _coordinator = coordinator;
         }
         public IObservable<List<AirQualitySample>> GetAirQualityData(string locationKey, double lat, double lon, DateTime start, DateTime end)
         {

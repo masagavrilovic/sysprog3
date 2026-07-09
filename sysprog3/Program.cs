@@ -22,9 +22,9 @@ string hoconConfig = @"
 var config = Akka.Configuration.ConfigurationFactory.ParseString(hoconConfig);
 using var system = ActorSystem.Create("AirQualitySystem", config);
 
-var coordinator = system.ActorOf(CoordinatorActor.Props(), "coordinator");
-var service = new OpenMeteoService(coordinator);
-coordinator.Tell(new SetService(service));
+var service = new OpenMeteoService();
+var coordinator = system.ActorOf(CoordinatorActor.Props(service), "coordinator");
+
 
 var server = new WebServer("http://localhost:5000/", coordinator);
 
